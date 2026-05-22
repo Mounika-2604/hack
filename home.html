@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>RoadSoS - Home</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/home.css" />
+  <style>
+    #vsos-indicator {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 14px;
+      font-size: 13px;
+      font-family: sans-serif;
+      color: rgba(255,255,255,0.7);
+      transition: opacity 0.3s;
+    }
+    #vsos-indicator .vsos-dot-small {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #555;
+      flex-shrink: 0;
+      transition: background 0.3s;
+    }
+    #vsos-indicator.active .vsos-dot-small {
+      background: #2ecc71;
+      animation: vsos-dot-blink 1.2s infinite;
+    }
+    #vsos-indicator.active { color: #2ecc71; }
+    #vsos-indicator.offline .vsos-dot-small { background: #e74c3c; }
+    #vsos-indicator.offline { color: #e74c3c; }
+    @keyframes vsos-dot-blink {
+      0%,100% { opacity: 1; box-shadow: 0 0 0 0 rgba(46,204,113,0.6); }
+      50%      { opacity: 0.4; box-shadow: 0 0 0 5px rgba(46,204,113,0); }
+    }
+
+    #vsos-mic-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 8px 18px;
+      border-radius: 24px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.07);
+      color: rgba(255,255,255,0.8);
+      font-size: 13px;
+      font-family: sans-serif;
+      cursor: pointer;
+      transition: background 0.25s, border-color 0.25s, color 0.25s;
+      backdrop-filter: blur(6px);
+    }
+    #vsos-mic-toggle:hover {
+      background: rgba(255,255,255,0.13);
+      border-color: rgba(255,255,255,0.35);
+    }
+    #vsos-mic-toggle.on {
+      background: rgba(46,204,113,0.15);
+      border-color: #2ecc71;
+      color: #2ecc71;
+    }
+    #vsos-mic-toggle.on .mic-icon { filter: none; }
+    #vsos-mic-toggle .mic-icon { font-size: 15px; }
+
+    #vsos-offline-badge {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 12px;
+      background: #c0392b;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: sans-serif;
+      letter-spacing: 0.5px;
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 100;
+      animation: vsos-badge-appear 0.3s ease;
+    }
+    #vsos-offline-badge.show { display: flex; }
+    #vsos-offline-badge.queued {
+      background: #e67e22;
+    }
+    @keyframes vsos-badge-appear {
+      from { transform: translateY(-50%) scale(0.7); opacity: 0; }
+      to   { transform: translateY(-50%) scale(1);   opacity: 1; }
+    }
+
+    #vsos-keyword-toast {
+      display: none;
+      position: fixed;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9998;
+      background: rgba(20,20,40,0.95);
+      border: 1px solid rgba(231,76,60,0.6);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 30px;
+      font-family: sans-serif;
+      font-size: 13px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+      animation: vsos-toast-in 0.3s ease;
+      white-space: nowrap;
+    }
+    #vsos-keyword-toast.show { display: block; }
+    @keyframes vsos-toast-in {
+      from { transform: translateX(-50%) translateY(-10px); opacity: 0; }
+      to   { transform: translateX(-50%) translateY(0);     opacity: 1; }
+    }
+
+    .sos-btn.voice-active {
+      box-shadow: 0 0 0 0 rgba(231,76,60,0.5);
+      animation: sos-voice-ring 2s infinite !important;
+    }
+    @keyframes sos-voice-ring {
+      0%   { box-shadow: 0 0 0 0   rgba(231,76,60,0.5); }
+      70%  { box-shadow: 0 0 0 20px rgba(231,76,60,0);  }
+      100% { box-shadow: 0 0 0 0   rgba(231,76,60,0);   }
+    }
+
+    #vsos-queue-badge {
+      display: none;
+      position: absolute;
+      top: -6px; right: -6px;
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: #e67e22;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: sans-serif;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #1a1a2e;
+    }
+    #vsos-queue-badge.show { display: flex; }
+
+    .center-sos { position: relative; }
+    .sos-btn-wrapper {
+      position: relative;
+      display: inline-block;
+    }
+
+    #vsos-lang-pill {
+      display: none;
+      position: fixed;
+      bottom: 100px;
+      right: 28px;
+      z-index: 9997;
+      background: rgba(20,20,40,0.9);
+      border: 1px solid rgba(255,255,255,0.15);
+      color: rgba(255,255,255,0.8);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-family: sans-serif;
+      font-size: 12px;
+      backdrop-filter: blur(8px);
+    }
+    #vsos-lang-pill.show { display: block; }
+  </style>
+</head>
+<body>
+
+<header class="topbar" style="position:relative">
+  <div class="menu-btn" onclick="toggleMenu(event)">
+    <span></span><span></span><span></span>
+  </div>
+  <h2 class="title">RoadSoS Dashboard</h2>
+  <div id="vsos-offline-badge">
+    <span>📴</span> <span id="vsos-offline-badge-text">OFFLINE</span>
+  </div>
+</header>
+
+<div id="overlay" class="overlay hidden" onclick="closeMenu()"></div>
+
+<div id="sidePanel" class="side-panel glass">
+  <h3>Quick Services</h3>
+  <div class="side-item" onclick="window.location.href='hospitals.html'">🏥 Hospitals</div>
+  <div class="side-item" onclick="window.location.href='ambulance.html'">🚑 Ambulance</div>
+  <div class="side-item" onclick="window.location.href='police.html'">🚓 Police</div>
+  <div class="side-item" onclick="window.location.href='towing.html'">🔧 Towing</div>
+  <div class="side-item" onclick="window.location.href='repair.html'">🛠 Repair Shops</div>
+  <div class="side-item" onclick="window.location.href='showrooms.html'">🛞 Showrooms</div>
+  <div class="side-item" onclick="window.location.href='emergencies.html'">📂 Recent Emergencies</div>
+
+  <div style="margin-top:16px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.1)">
+    <div style="font-size:11px; opacity:0.45; margin-bottom:8px; font-family:sans-serif; letter-spacing:1px; text-transform:uppercase">Voice SOS</div>
+    <div class="side-item" onclick="window.VoiceSOS && window.VoiceSOS.toggle()" style="display:flex;align-items:center;gap:8px">
+      🎤 <span id="side-voice-label">Voice SOS: ON</span>
+    </div>
+    <div class="side-item" onclick="window.SMSSOS && window.SMSSOS.send({})" style="display:flex;align-items:center;gap:8px">
+      📲 Send SMS SOS
+    </div>
+  </div>
+</div>
+
+<div id="vsos-keyword-toast">
+  🎤 <span id="vsos-keyword-text">Keyword detected...</span>
+</div>
+
+<div class="center-sos">
+  <div class="sos-btn-wrapper">
+    <button id="sosButton" class="sos-btn">SOS</button>
+    <div id="vsos-queue-badge">0</div>
+  </div>
+
+  <p class="hint">Press only in emergency</p>
+
+  <div id="vsos-indicator" class="active">
+    <span class="vsos-dot-small"></span>
+    <span id="vsos-indicator-text">Voice SOS listening...</span>
+  </div>
+
+  <button id="vsos-mic-toggle" class="on" onclick="handleMicToggle()">
+    <span class="mic-icon">🎤</span>
+    <span id="vsos-mic-toggle-label">Voice SOS: ON</span>
+  </button>
+</div>
+
+<div id="popup" class="popup hidden glass">
+  🚨 Emergency Sent Successfully
+</div>
+
+<div id="offlineBanner" style="display:none; position:fixed; top:0; left:0; width:100%;
+  background:red; color:white; text-align:center; padding:8px; z-index:9999;">
+</div>
+
+<div id="vsos-lang-pill">🌐 <span id="vsos-lang-text">English</span></div>
+
+<script src="js/sos.js"></script>
+<script src="js/voicekeywords.js"></script>
+<script src="js/offlinesos.js"></script>
+<script src="js/smssos.js"></script>
+<script src="js/sosTrigger.js"></script>
+<script src="js/voicesos.js"></script>
+
+<script>
+(function () {
+
+  window.handleMicToggle = function () {
+    if (!window.VoiceSOS) return;
+    window.VoiceSOS.toggle();
+  };
+
+  function syncVoiceUI(isOn) {
+    var toggle    = document.getElementById("vsos-mic-toggle");
+    var toggleLbl = document.getElementById("vsos-mic-toggle-label");
+    var indicator = document.getElementById("vsos-indicator");
+    var indText   = document.getElementById("vsos-indicator-text");
+    var sideLabel = document.getElementById("side-voice-label");
+    var sosBtn    = document.getElementById("sosButton");
+
+    if (isOn) {
+      if (toggle)    { toggle.classList.add("on"); }
+      if (toggleLbl) { toggleLbl.textContent = "Voice SOS: ON"; }
+      if (indicator) { indicator.className = "active"; }
+      if (indText)   { indText.textContent = "Voice SOS listening..."; }
+      if (sideLabel) { sideLabel.textContent = "Voice SOS: ON"; }
+      if (sosBtn)    { sosBtn.classList.add("voice-active"); }
+    } else {
+      if (toggle)    { toggle.classList.remove("on"); }
+      if (toggleLbl) { toggleLbl.textContent = "Voice SOS: OFF"; }
+      if (indicator) { indicator.className = ""; }
+      if (indText)   { indText.textContent = "Voice SOS paused. Tap mic to resume."; }
+      if (sideLabel) { sideLabel.textContent = "Voice SOS: OFF"; }
+      if (sosBtn)    { sosBtn.classList.remove("voice-active"); }
+    }
+  }
+
+  function showKeywordToast(keyword, language) {
+    var toast    = document.getElementById("vsos-keyword-toast");
+    var text     = document.getElementById("vsos-keyword-text");
+    var langPill = document.getElementById("vsos-lang-pill");
+    var langText = document.getElementById("vsos-lang-text");
+
+    if (text)  text.textContent = "\"" + keyword + "\" detected — sending SOS in 3s...";
+    if (toast) {
+      toast.classList.add("show");
+      setTimeout(function () { toast.classList.remove("show"); }, 4000);
+    }
+    if (langText) langText.textContent = language || "English";
+    if (langPill) {
+      langPill.classList.add("show");
+      setTimeout(function () { langPill.classList.remove("show"); }, 6000);
+    }
+  }
+
+  function updateOfflineBadge() {
+    var badge      = document.getElementById("vsos-offline-badge");
+    var badgeText  = document.getElementById("vsos-offline-badge-text");
+    var queueBadge = document.getElementById("vsos-queue-badge");
+
+    var online     = navigator.onLine;
+    var queueCount = window.OfflineSOS ? window.OfflineSOS.getQueueCount() : 0;
+
+    if (!online) {
+      if (badge)     { badge.className = "show"; }
+      if (badgeText) badgeText.textContent = "OFFLINE";
+      var indicator = document.getElementById("vsos-indicator");
+      if (indicator) indicator.className = "offline";
+      var indText = document.getElementById("vsos-indicator-text");
+      if (indText)   indText.textContent = "Offline — SOS will be queued";
+    } else {
+      if (badge) badge.className = "";
+    }
+
+    if (queueBadge) {
+      if (queueCount > 0) {
+        queueBadge.classList.add("show");
+        queueBadge.textContent = queueCount;
+        if (badge && online) {
+          badge.className = "show queued";
+          if (badgeText) badgeText.textContent = queueCount + " QUEUED";
+          setTimeout(function () { badge.className = ""; }, 8000);
+        }
+      } else {
+        queueBadge.classList.remove("show");
+      }
+    }
+  }
+
+  function showExistingPopup() {
+    var popup = document.getElementById("popup");
+    if (!popup) return;
+    popup.classList.remove("hidden");
+    popup.classList.add("show");
+    setTimeout(function () {
+      popup.classList.add("hidden");
+      popup.classList.remove("show");
+    }, 4000);
+  }
+
+  function patchSOSSuccess() {
+    window.addEventListener("roadsos:success", function (e) {
+      showExistingPopup();
+      updateOfflineBadge();
+    });
+  }
+
+  window.addEventListener("online",  function () {
+    updateOfflineBadge();
+    syncVoiceUI(true);
+  });
+  window.addEventListener("offline", function () {
+    updateOfflineBadge();
+  });
+
+  var lastListeningState = null;
+  setInterval(function () {
+    var micBtn = document.getElementById("vsos-mic-btn");
+    if (!micBtn) return;
+    var isOn = micBtn.classList.contains("listening");
+    if (isOn !== lastListeningState) {
+      lastListeningState = isOn;
+      syncVoiceUI(isOn);
+    }
+  }, 800);
+
+  var overlayWatcher = setInterval(function () {
+    var overlay = document.getElementById("vsos-countdown-overlay");
+    if (!overlay) return;
+
+    var observer = new MutationObserver(function () {
+      if (overlay.style.display === "flex") {
+        var kwEl = document.getElementById("vsos-count-kw");
+        var kw   = kwEl ? kwEl.textContent.replace('Keyword: "', "").replace('"', "") : "";
+        var lang = "Unknown";
+        if (window.RoadSosKeywords && kw) {
+          var result = window.RoadSosKeywords.detect(kw);
+          if (result) lang = result.language;
+        }
+        showKeywordToast(kw, lang);
+      }
+    });
+    observer.observe(overlay, { attributes: true, attributeFilter: ["style"] });
+    clearInterval(overlayWatcher);
+  }, 500);
+
+  function init() {
+    updateOfflineBadge();
+
+    setTimeout(function () {
+      var micBtn = document.getElementById("vsos-mic-btn");
+      var isOn   = micBtn ? micBtn.classList.contains("listening") : false;
+      syncVoiceUI(isOn);
+      updateOfflineBadge();
+    }, 1800);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+
+})();
+</script>
+
+</body>
+</html>
